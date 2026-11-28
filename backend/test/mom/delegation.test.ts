@@ -68,6 +68,53 @@ describe('MOM Delegation Store Unit Tests', () => {
     store.stopSweep();
   });
 
+  it('rejects lead granting delegation for leadership tab but allows executive', () => {
+    const store = new DelegationStore();
+    const lead: ResolvedAccess = {
+      role: 'lead',
+      name: 'Lead User',
+      roll: '2105111',
+      email: '2105111@kiit.ac.in',
+      scope: ['web-dev', 'leadership'],
+      canGeneral: false,
+      canDelegate: true,
+    };
+
+    const leadResult = store.grant({
+      domain: 'leadership',
+      roll: '24158130',
+      hours: 24,
+      grantor: lead,
+      sheetRosterRolls: ['24158130'],
+    });
+
+    assert.equal(leadResult.success, false);
+    assert.equal(leadResult.statusCode, 403);
+    assert.equal(leadResult.error, 'Only executives can grant delegations for the Leadership tab.');
+
+    const exec: ResolvedAccess = {
+      role: 'executive',
+      name: 'President User',
+      roll: '2105999',
+      email: '2105999@kiit.ac.in',
+      scope: ['web-dev', 'leadership'],
+      canGeneral: true,
+      canDelegate: true,
+    };
+
+    const execResult = store.grant({
+      domain: 'leadership',
+      roll: '24158130',
+      hours: 24,
+      grantor: exec,
+      sheetRosterRolls: ['24158130'],
+    });
+
+    assert.equal(execResult.success, true);
+    assert.equal(execResult.entry?.domain, 'leadership');
+    store.stopSweep();
+  });
+
   it('rejects granting to oneself', () => {
     const store = new DelegationStore();
     const lead = createLeadAccess('web-dev', '2105111');

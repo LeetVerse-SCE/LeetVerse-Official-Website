@@ -117,6 +117,10 @@ export function resolveAccess(params: {
     if (Object.prototype.hasOwnProperty.call(TAB_NAMES, domainKey)) {
       scopeSet.add(domainKey);
     }
+    // Domain leads also have access to the Leadership tab
+    if (Object.prototype.hasOwnProperty.call(TAB_NAMES, 'leadership')) {
+      scopeSet.add('leadership');
+    }
     canGeneral = false;
     canDelegate = true;
   }

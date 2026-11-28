@@ -1,4 +1,5 @@
 export const TAB_NAMES: Record<string, string> = {
+  "leadership": "Leadership",
   "web-dev": "Web Development",
   "marketing-pr": "Marketing & PR",
   "video-editing": "Video Editing",

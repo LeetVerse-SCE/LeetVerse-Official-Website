@@ -4,6 +4,7 @@ import {
   rollFromEmail,
   isPlaceholderRoll,
   roleOf,
+  resolveAccess,
   colLetter,
   buildHeader,
   parseHeader,
@@ -144,6 +145,29 @@ describe('MOM Pure Functions Unit Tests', () => {
         status: 'inactive',
       };
       assert.equal(roleOf(member), 'none');
+    });
+  });
+
+  describe('resolveAccess', () => {
+    it('grants domain leads their primary domain plus leadership tab', () => {
+      const webDevLead: Member = {
+        name: 'Web Dev Lead',
+        rollNo: '2405600',
+        email: '2405600@kiit.ac.in',
+        position: 'Web Development Lead',
+        domain: 'web-dev',
+        status: 'active',
+      };
+
+      const access = resolveAccess({
+        user: { uid: 'u1', email: '2405600@kiit.ac.in', emailVerified: true },
+        members: [webDevLead],
+      });
+
+      assert.equal(access.role, 'lead');
+      assert.equal(access.canGeneral, false);
+      assert.equal(access.canDelegate, true);
+      assert.deepEqual(access.scope.sort(), ['leadership', 'web-dev'].sort());
     });
   });
 

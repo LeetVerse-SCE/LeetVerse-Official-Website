@@ -148,6 +148,15 @@ export class DelegationStore {
       };
     }
 
+    if (grantor.role === 'lead' && normalizedDomain === 'leadership') {
+      return {
+        success: false,
+        error: 'Only executives can grant delegations for the Leadership tab.',
+        statusCode: 403,
+        code: 'FORBIDDEN',
+      };
+    }
+
     // 3. Target cannot be grantor
     if (grantor.roll && grantor.roll.trim() === normalizedRoll) {
       return {
