@@ -7,13 +7,16 @@ import {
   ArrowLeft,
   Share2,
   Check,
-  ShieldCheck,
-  GraduationCap,
   UserX,
 } from 'lucide-react';
 import { fetchBusinessCard } from '../services/api';
 import { PublicMember } from '../types';
-import { getMemberTier, formatDomainName } from '../utils/memberTiers';
+import { getMemberTier } from '../utils/memberTiers';
+import Lanyard from '../components/lanyard/Lanyard';
+import {
+  generateLanyardFrontDataUrl,
+  generateLanyardBackDataUrl,
+} from '../utils/cardTextureGenerator';
 
 export const BusinessCard: React.FC = () => {
   const { username } = useParams<{ username: string }>();
@@ -21,11 +24,15 @@ export const BusinessCard: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [notFound, setNotFound] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [frontImage, setFrontImage] = useState<string>('');
+  const [backImage, setBackImage] = useState<string>('');
 
   useEffect(() => {
     if (!username) return;
     setLoading(true);
     setNotFound(false);
+    setFrontImage('');
+    setBackImage('');
 
     fetchBusinessCard(username)
       .then((data) => {
@@ -39,6 +46,26 @@ export const BusinessCard: React.FC = () => {
         setLoading(false);
       });
   }, [username]);
+
+  useEffect(() => {
+    if (!member) return;
+    let cancelled = false;
+    const tier = getMemberTier(member.position);
+
+    Promise.all([
+      generateLanyardFrontDataUrl(member, tier),
+      generateLanyardBackDataUrl(member, tier),
+    ]).then(([front, back]) => {
+      if (!cancelled) {
+        setFrontImage(front);
+        setBackImage(back);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [member]);
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -145,8 +172,19 @@ export const BusinessCard: React.FC = () => {
         maxWidth: '100vw',
       }}
     >
-      {/* Top back navigation */}
-      <div style={{ maxWidth: 'min(92vw, 460px)', width: '100%', marginBottom: '16px' }}>
+      {/* Top navigation & Share */}
+      <div
+        style={{
+          maxWidth: 'min(92vw, 520px)',
+          width: '100%',
+          marginBottom: '8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          zIndex: 2,
+        }}
+      >
         <Link
           to="/members"
           style={{
@@ -163,228 +201,73 @@ export const BusinessCard: React.FC = () => {
         >
           <ArrowLeft size={18} /> Back to Members
         </Link>
-      </div>
 
-      {/* Digital Business Card */}
-      <div
-        className="glass-panel mc-bg card-bg"
-        style={{
-          maxWidth: 'min(92vw, 460px)',
-          width: '100%',
-          padding: 'clamp(24px, 4vw, 36px)',
-          borderRadius: 'var(--radius-lg)',
-          position: 'relative',
-          border: `1.5px solid ${tier.borderColor}`,
-          boxShadow: tier.type === 'fic' ? '0 16px 45px rgba(59, 130, 246, 0.25)' : '0 16px 45px rgba(0, 0, 0, 0.5)',
-          overflow: 'hidden',
-          transition: 'border-color var(--transition-smooth), box-shadow var(--transition-smooth)',
-        }}
-      >
-        {/* Verified Society Chip */}
-        <div
+        <button
+          onClick={handleShare}
+          title="Copy Profile Link"
           style={{
+            padding: '8px 14px',
+            borderRadius: 'var(--radius-full)',
+            background: tier.bgSubtle,
+            border: `1px solid ${tier.borderColor}`,
+            color: copied ? tier.accentColor : 'var(--text-accent)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '28px',
+            gap: '6px',
+            fontSize: '0.85rem',
+            fontFamily: 'var(--font-mono)',
+            fontWeight: 600,
+            cursor: 'pointer',
+            transition: 'all var(--transition-fast)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {tier.type === 'fic' ? (
-              <GraduationCap size={18} color={tier.accentColor} />
-            ) : (
-              <ShieldCheck size={18} color={tier.accentColor} />
-            )}
-            <span
-              className="mono-tag"
-              style={{
-                fontSize: '12px',
-                color: tier.accentColor,
-                fontWeight: 700,
-              }}
-            >
-              {tier.type === 'fic' ? 'LeetVerse Faculty In Charge' : 'LeetVerse Member'}
-            </span>
-          </div>
+          {copied ? <Check size={14} /> : <Share2 size={14} />}
+          {copied ? 'Copied' : 'Share'}
+        </button>
+      </div>
 
-          <button
-            onClick={handleShare}
-            title="Copy Profile Link"
-            style={{
-              padding: '8px 14px',
-              borderRadius: 'var(--radius-full)',
-              background: tier.bgSubtle,
-              border: `1px solid ${tier.borderColor}`,
-              color: copied ? tier.accentColor : 'var(--text-accent)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.85rem',
-              fontFamily: 'var(--font-mono)',
-              fontWeight: 600,
-              transition: 'all var(--transition-fast)',
-            }}
-          >
-            {copied ? <Check size={14} /> : <Share2 size={14} />}
-            {copied ? 'Copied' : 'Share'}
-          </button>
-        </div>
-
-        {/* Avatar / Photo with Ambient Enlarged Blurred Photo Glow */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <div
-            style={{
-              position: 'relative',
-              width: 'clamp(122px, 18vw, 148px)',
-              height: 'clamp(122px, 18vw, 148px)',
-              margin: '0 auto 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {/* Foreground Avatar with Clean Tier Ring */}
-            <div
-              className="mc-ring"
-              style={{
-                position: 'relative',
-                zIndex: 1,
-                width: '100%',
-                height: '100%',
-                borderRadius: '50%',
-                background: member.photoUrl
-                  ? `url("${member.photoUrl}") center/cover no-repeat`
-                  : 'linear-gradient(135deg, #0e2218 0%, #173826 100%)',
-                border: `2px solid ${tier.ringColor}`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 'clamp(2.8rem, 4.2vw, 3.4rem)',
-                fontWeight: 800,
-                color: tier.accentColor,
-              }}
-            >
-              {!member.photoUrl && member.name[0]}
+      {/* Interactive 3D Lanyard Badge */}
+      <div style={{ width: '100%', maxWidth: '760px', height: 'clamp(560px, 74vh, 720px)', position: 'relative' }}>
+        {frontImage ? (
+          <Lanyard
+            frontImage={frontImage}
+            backImage={backImage || undefined}
+            imageFit="cover"
+            cardColor="#040d08"
+            orientation="portrait"
+            finish="glossy"
+            cornerRadius={0.3}
+            size={0.72}
+            anchor="center"
+            strapLength={0.32}
+            strapColor="#10b981"
+            strapWidth={0.65}
+            metal="silver"
+            gravity={1.6}
+            damping={0.5}
+            elasticity={0.5}
+            breeze={0.4}
+            interactive
+            intro={false}
+          />
+        ) : (
+          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
+              Rendering 3D pass...
             </div>
-          </div>
-
-          <h2
-            style={{
-              fontSize: 'clamp(1.6rem, 3.2vw, 2.1rem)',
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              marginBottom: '6px',
-            }}
-          >
-            {member.name}
-          </h2>
-
-          <div
-            style={{
-              fontSize: 'clamp(1.05rem, 1.4vw, 1.2rem)',
-              color: tier.accentColor,
-              fontWeight: 600,
-              marginBottom: '6px',
-            }}
-          >
-            {member.position}
-          </div>
-
-          {/* {tier.type !== 'member' && (
-            <div style={{ marginBottom: '10px' }}>
-              <span
-                className="mono-tag"
-                style={{
-                  fontSize: '11px',
-                  padding: '3px 10px',
-                  borderRadius: 'var(--radius-full)',
-                  background: tier.bgSubtle,
-                  color: tier.accentColor,
-                  border: `1px solid ${tier.borderColor}`,
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {tier.badge}
-              </span>
-            </div>
-          )} */}
-
-          {member.domains && member.domains.length > 0 && member.domains[0] !== 'executive' && (
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '8px',
-                marginBottom: '14px',
-              }}
-            >
-              {member.domains.map((d) => {
-                const roleInD = member.domainRoles?.[d] || (d === member.domain ? member.position : 'Member');
-                const isLeadInD = roleInD.toLowerCase().includes('lead');
-                return (
-                  <span
-                    key={d}
-                    className="mono-tag"
-                    style={{
-                      fontSize: '11px',
-                      padding: '3px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      background: isLeadInD ? 'rgba(52, 211, 153, 0.12)' : 'rgba(255, 255, 255, 0.05)',
-                      border: isLeadInD ? '1px solid rgba(52, 211, 153, 0.35)' : '1px solid rgba(255, 255, 255, 0.12)',
-                      color: isLeadInD ? 'var(--text-accent)' : 'var(--text-muted)',
-                      fontWeight: 600,
-                      letterSpacing: '0.03em',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <span>{formatDomainName(d)}</span>
-                    <span style={{ opacity: 0.75, fontSize: '10px' }}>({roleInD})</span>
-                  </span>
-                );
-              })}
-            </div>
-          )}
-
-          <div
-            className="mono-tag"
-            style={{
-              color: 'var(--text-dim)',
-              fontSize: '12.5px',
-            }}
-          >
-            @{member.username} &bull; {member.status}
-          </div>
-        </div>
-
-        {/* Bio */}
-        {member.bio && (
-          <div
-            style={{
-              padding: '1.1rem 0',
-              borderTop: '1px solid #1e3d28',
-              borderBottom: '1px solid #1e3d28',
-              fontSize: '1rem',
-              lineHeight: 1.65,
-              color: 'var(--text-accent)',
-              marginBottom: '26px',
-              textAlign: 'center',
-            }}
-          >
-            {member.bio}
           </div>
         )}
+      </div>
 
-        {/* Social Links Row */}
+      {/* Clickable Social Links Row */}
+      {(member.github || member.linkedin || member.instagram) && (
         <div
           style={{
             display: 'flex',
             justifyContent: 'center',
             gap: '16px',
-            paddingTop: '8px',
+            paddingTop: '4px',
+            zIndex: 2,
           }}
         >
           {member.github && (
@@ -486,7 +369,7 @@ export const BusinessCard: React.FC = () => {
             </a>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
