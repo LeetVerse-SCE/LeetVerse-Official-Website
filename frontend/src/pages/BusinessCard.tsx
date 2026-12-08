@@ -226,8 +226,8 @@ export const BusinessCard: React.FC = () => {
         </button>
       </div>
 
-      {/* Interactive 3D Lanyard Badge */}
-      <div style={{ width: '100%', maxWidth: '760px', height: 'clamp(560px, 74vh, 720px)', position: 'relative' }}>
+      {/* Interactive 3D Lanyard Badge (full-width stage so swinging never clips) */}
+      <div style={{ width: '100vw', height: 'clamp(560px, 74vh, 740px)', position: 'relative' }}>
         {frontImage ? (
           <Lanyard
             frontImage={frontImage}

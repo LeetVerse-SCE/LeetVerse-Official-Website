@@ -199,23 +199,23 @@ export async function generateLanyardFrontDataUrl(
   const headerY = 156;
   drawHeaderIcon(ctx, 68, headerY - 14, tier.type === 'fic', tier.accentColor);
 
-  ctx.font = '700 24px "JetBrains Mono", "Fira Code", monospace';
+  ctx.font = '700 28px "JetBrains Mono", "Fira Code", monospace';
   ctx.fillStyle = tier.accentColor;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(
     tier.type === 'fic' ? 'LeetVerse Faculty In Charge' : 'LeetVerse Member',
-    110,
+    112,
     headerY
   );
 
   // Tier pill on top-right
-  ctx.font = '700 20px "JetBrains Mono", "Fira Code", monospace';
+  ctx.font = '700 24px "JetBrains Mono", "Fira Code", monospace';
   const badgeText = tier.badge;
-  const badgeW = ctx.measureText(badgeText).width + 36;
-  const badgeX = CARD_WIDTH - 68 - badgeW;
+  const badgeW = ctx.measureText(badgeText).width + 42;
+  const badgeX = CARD_WIDTH - 64 - badgeW;
   ctx.fillStyle = tier.bgSubtle;
-  drawRoundedRect(ctx, badgeX, headerY - 22, badgeW, 44, 22);
+  drawRoundedRect(ctx, badgeX, headerY - 25, badgeW, 50, 25);
   ctx.fill();
   ctx.strokeStyle = tier.borderColor;
   ctx.lineWidth = 2;
@@ -226,8 +226,8 @@ export async function generateLanyardFrontDataUrl(
 
   // Avatar
   const avatarX = CARD_WIDTH / 2;
-  const avatarY = 384;
-  const avatarRadius = 148;
+  const avatarY = 374;
+  const avatarRadius = 144;
 
   const photo = member.photoUrl ? await loadImage(member.photoUrl, true) : null;
 
@@ -277,10 +277,10 @@ export async function generateLanyardFrontDataUrl(
   ctx.stroke();
 
   // Member Name (auto-fit width)
-  let cursorY = 605;
-  let nameFontSize = 62;
+  let cursorY = 595;
+  let nameFontSize = 74;
   ctx.font = `800 ${nameFontSize}px "Inter", system-ui, sans-serif`;
-  while (ctx.measureText(member.name).width > CARD_WIDTH - 120 && nameFontSize > 36) {
+  while (ctx.measureText(member.name).width > CARD_WIDTH - 108 && nameFontSize > 44) {
     nameFontSize -= 2;
     ctx.font = `800 ${nameFontSize}px "Inter", system-ui, sans-serif`;
   }
@@ -290,12 +290,12 @@ export async function generateLanyardFrontDataUrl(
   ctx.fillText(member.name, CARD_WIDTH / 2, cursorY);
 
   // Position
-  cursorY += 62;
-  ctx.font = '600 34px "Inter", system-ui, sans-serif';
+  cursorY += 70;
+  ctx.font = '600 42px "Inter", system-ui, sans-serif';
   ctx.fillStyle = tier.accentColor;
   ctx.fillText(member.position, CARD_WIDTH / 2, cursorY);
 
-  cursorY += 56;
+  cursorY += 62;
 
   // Domain pills
   if (member.domains && member.domains.length > 0 && member.domains[0] !== 'executive') {
@@ -309,10 +309,10 @@ export async function generateLanyardFrontDataUrl(
       };
     });
 
-    ctx.font = '600 22px "JetBrains Mono", "Fira Code", monospace';
+    ctx.font = '600 26px "JetBrains Mono", "Fira Code", monospace';
     const gap = 14;
-    const pillH = 46;
-    const maxRowW = CARD_WIDTH - 120;
+    const pillH = 52;
+    const maxRowW = CARD_WIDTH - 108;
 
     // Group into centered rows
     const rows: Array<Array<{ label: string; isLead: boolean; w: number }>> = [];
@@ -339,7 +339,7 @@ export async function generateLanyardFrontDataUrl(
         ctx.fillStyle = item.isLead
           ? 'rgba(52, 211, 153, 0.14)'
           : 'rgba(255, 255, 255, 0.06)';
-        drawRoundedRect(ctx, rx, cursorY, item.w, pillH, 23);
+        drawRoundedRect(ctx, rx, cursorY, item.w, pillH, 26);
         ctx.fill();
         ctx.strokeStyle = item.isLead
           ? 'rgba(52, 211, 153, 0.45)'
@@ -359,13 +359,13 @@ export async function generateLanyardFrontDataUrl(
   }
 
   // @username • status
-  ctx.font = '500 28px "JetBrains Mono", "Fira Code", monospace';
-  ctx.fillStyle = 'rgba(167, 243, 208, 0.78)';
+  ctx.font = '500 33px "JetBrains Mono", "Fira Code", monospace';
+  ctx.fillStyle = 'rgba(167, 243, 208, 0.82)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(`@${member.username} • ${member.status}`, CARD_WIDTH / 2, cursorY);
 
-  cursorY += 54;
+  cursorY += 58;
 
   // Bio section
   if (member.bio && member.bio.trim()) {
@@ -373,35 +373,35 @@ export async function generateLanyardFrontDataUrl(
     ctx.strokeStyle = '#1e3d28';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(76, bioTop);
-    ctx.lineTo(CARD_WIDTH - 76, bioTop);
+    ctx.moveTo(72, bioTop);
+    ctx.lineTo(CARD_WIDTH - 72, bioTop);
     ctx.stroke();
 
-    ctx.font = '400 31px "Inter", system-ui, sans-serif';
+    ctx.font = '400 38px "Inter", system-ui, sans-serif';
     ctx.fillStyle = '#e2fbe8';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const maxBioLines = Math.max(2, Math.min(5, Math.floor((CARD_HEIGHT - 150 - bioTop) / 48)));
-    const lines = wrapTextLines(ctx, member.bio, CARD_WIDTH - 160, maxBioLines);
-    let lineY = bioTop + 50;
+    const maxBioLines = Math.max(2, Math.min(5, Math.floor((CARD_HEIGHT - 140 - bioTop) / 56)));
+    const lines = wrapTextLines(ctx, member.bio, CARD_WIDTH - 140, maxBioLines);
+    let lineY = bioTop + 56;
     for (const line of lines) {
       ctx.fillText(line, CARD_WIDTH / 2, lineY);
-      lineY += 46;
+      lineY += 54;
     }
 
-    const bioBottom = lineY + 8;
+    const bioBottom = lineY + 6;
     ctx.beginPath();
-    ctx.moveTo(76, bioBottom);
-    ctx.lineTo(CARD_WIDTH - 76, bioBottom);
+    ctx.moveTo(72, bioBottom);
+    ctx.lineTo(CARD_WIDTH - 72, bioBottom);
     ctx.stroke();
   }
 
   // Footer watermark
-  ctx.font = '600 22px "JetBrains Mono", "Fira Code", monospace';
-  ctx.fillStyle = 'rgba(110, 231, 183, 0.5)';
+  ctx.font = '600 26px "JetBrains Mono", "Fira Code", monospace';
+  ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
   ctx.textAlign = 'center';
-  ctx.fillText('LEETVERSE • KIIT UNIVERSITY', CARD_WIDTH / 2, CARD_HEIGHT - 68);
+  ctx.fillText('LEETVERSE • KIIT UNIVERSITY', CARD_WIDTH / 2, CARD_HEIGHT - 64);
 
   try {
     return canvas.toDataURL('image/png');
@@ -438,27 +438,27 @@ export async function generateLanyardBackDataUrl(
     ctx.fillText('<LV/>', centerX, centerY);
   }
 
-  ctx.font = '800 50px "Inter", system-ui, sans-serif';
+  ctx.font = '800 60px "Inter", system-ui, sans-serif';
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('LEETVERSE', centerX, centerY + 180);
+  ctx.fillText('LEETVERSE', centerX, centerY + 184);
 
-  ctx.font = '600 28px "JetBrains Mono", "Fira Code", monospace';
+  ctx.font = '600 34px "JetBrains Mono", "Fira Code", monospace';
   ctx.fillStyle = tier.accentColor;
-  ctx.fillText(`@${member.username}`, centerX, centerY + 242);
+  ctx.fillText(`@${member.username}`, centerX, centerY + 252);
 
   // Tier pill
-  ctx.font = '700 21px "JetBrains Mono", "Fira Code", monospace';
-  const pillW = ctx.measureText(tier.badge).width + 48;
+  ctx.font = '700 26px "JetBrains Mono", "Fira Code", monospace';
+  const pillW = ctx.measureText(tier.badge).width + 56;
   ctx.fillStyle = tier.bgSubtle;
-  drawRoundedRect(ctx, centerX - pillW / 2, centerY + 294, pillW, 48, 24);
+  drawRoundedRect(ctx, centerX - pillW / 2, centerY + 306, pillW, 56, 28);
   ctx.fill();
   ctx.strokeStyle = tier.borderColor;
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = tier.accentColor;
-  ctx.fillText(tier.badge, centerX, centerY + 319);
+  ctx.fillText(tier.badge, centerX, centerY + 335);
 
   ctx.font = '500 21px "JetBrains Mono", "Fira Code", monospace';
   ctx.fillStyle = 'rgba(110, 231, 183, 0.52)';
